@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Love Puzzle — You Complete Me 💝</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap');
+
+:root{
+  --bg-dark:#050214;
+  --card-bg:rgba(255,255,255,0.03);
+  --accent-pink:#ff2d95;
+  --accent-purple:#b86dff;
+  --accent-blue:#4da6ff;
+  --text-light:#ffffff;
+  --text-muted:#b8b3d1;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  background:#050214;
+  color:var(--text-light);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  overflow-x:hidden;
+  position:relative;
+}
+
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255,45,149,0.15) 0%, transparent 40%),
+    radial-gradient(circle at 80% 60%, rgba(184,109,255,0.15) 0%, transparent 40%),
+    radial-gradient(circle at 40% 80%, rgba(77,166,255,0.1) 0%, transparent 40%);
+  animation:bgMove 20s ease infinite;
+  pointer-events:none;
+}
+
+@keyframes bgMove{
+  0%, 100%{transform:scale(1) translateY(0)}
+  50%{transform:scale(1.1) translateY(-20px)}
+}
+
+.stars{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+}
+.star{
+  position:absolute;
+  width:2px;
+  height:2px;
+  background:white;
+  border-radius:50%;
+  animation:twinkle 3s ease-in-out infinite;
+}
+@keyframes twinkle{
+  0%, 100%{opacity:0.3}
+  50%{opacity:1}
+}
+
+.container{
+  max-width:1200px;
+  width:100%;
+  position:relative;
+  z-index:1;
+}
+
+header{
+  text-align:center;
+  margin-bottom:40px;
+  animation:fadeInDown 1s ease;
+}
+h1{
+  font-family:'Playfair Display',serif;
+  font-size:3.5em;
+  background:linear-gradient(135deg, #ff2d95 0%, #b86dff 50%, #4da6ff 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  margin-bottom:12px;
+  font-weight:700;
+  letter-spacing:-1px;
+  position:relative;
+  display:inline-block;
+}
+h1::after{
+  content:'';
+  position:absolute;
+  bottom:-10px;
+  left:50%;
+  transform:translateX(-50%);
+  width:120px;
+  height:3px;
+  background:linear-gradient(90deg, transparent, #ff2d95, transparent);
+  border-radius:10px;
+}
+.subtitle{
+  color:var(--text-muted);
+  font-size:1.15em;
+  font-weight:400;
+  margin-top:20px;
+}
+
+.game-layout{
+  display:grid;
+  grid-template-columns:1fr 360px;
+  gap:30px;
+  animation:fadeIn 1.2s ease;
+}
+
+.puzzle-section{
+  background:rgba(255,255,255,0.02);
+  backdrop-filter:blur(40px);
+  border-radius:32px;
+  padding:32px;
+  border:1px solid rgba(255,255,255,0.1);
+  box-shadow:
+    0 20px 80px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.1);
+  position:relative;
+  overflow:hidden;
+}
+.puzzle-section::before{
+  content:'';
+  position:absolute;
+  top:-50%;
+  right:-50%;
+  width:200%;
+  height:200%;
+  background:radial-gradient(circle, rgba(255,45,149,0.1) 0%, transparent 70%);
+  animation:rotate 30s linear infinite;
+  pointer-events:none;
+}
+@keyframes rotate{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
+
+.puzzle-board{
+  position:relative;
+  width:100%;
+  max-width:680px;
+  margin:0 auto 24px;
+  aspect-ratio:4/3;
+  background:linear-gradient(135deg, rgba(255,45,149,0.08), rgba(184,109,255,0.08));
+  border-radius:24px;
+  overflow:hidden;
+  box-shadow:
+    0 10px 40px rgba(0,0,0,0.4),
+    inset 0 0 60px rgba(255,45,149,0.1);
+}
+
+.slots-grid{
+  position:absolute;
+  inset:0;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  grid-template-rows:repeat(3,1fr);
+  gap:6px;
+  padding:6px;
+}
+
+.slot{
+  background:rgba(0,0,0,0.4);
+  border:2px dashed rgba(255,255,255,0.15);
+  border-radius:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position:relative;
+  overflow:hidden;
+}
+.slot::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at center, rgba(255,45,149,0.2), transparent);
+  opacity:0;
+  transition:opacity 0.4s ease;
+}
+.slot.drag-over{
+  background:rgba(255,45,149,0.2);
+  border-color:#ff2d95;
+  transform:scale(1.05);
+}
+.slot.drag-over::before{
+  opacity:1;
+}
+
+.tiles-area{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  justify-content:center;
+  padding:20px;
+  background:rgba(0,0,0,0.3);
+  border-radius:20px;
+  min-height:160px;
+  border:1px solid rgba(255,255,255,0.05);
+}
+
+.tile{
+  width:158px;
+  height:118px;
+  border-radius:16px;
+  cursor:grab;
+  box-shadow:
+    0 10px 30px rgba(0,0,0,0.6),
+    0 0 20px rgba(255,45,149,0.2);
+  border:3px solid rgba(255,255,255,0.15);
+  background-size:680px 510px;
+  transition:all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  touch-action:none;
+  position:relative;
+}
+.tile::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  border-radius:13px;
+  background:linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+  pointer-events:none;
+}
+.tile:hover{
+  transform:translateY(-8px) rotate(-2deg) scale(1.08);
+  box-shadow:
+    0 20px 50px rgba(0,0,0,0.8),
+    0 0 40px rgba(255,45,149,0.4);
+}
+.tile:active{
+  cursor:grabbing;
+  transform:scale(0.95);
+}
+.tile.placed{
+  cursor:default;
+  width:100%;
+  height:100%;
+  border-color:rgba(184,109,255,0.6);
+  box-shadow:0 0 30px rgba(184,109,255,0.5);
+}
+
+.sidebar{
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+}
+
+.info-card{
+  background:rgba(255,255,255,0.03);
+  backdrop-filter:blur(40px);
+  border-radius:24px;
+  padding:24px;
+  border:1px solid rgba(255,255,255,0.1);
+  box-shadow:
+    0 10px 40px rgba(0,0,0,0.4),
+    inset 0 1px 0 rgba(255,255,255,0.1);
+  transition:transform 0.3s ease;
+}
+.info-card:hover{
+  transform:translateY(-4px);
+}
+
+.info-card h3{
+  font-size:1.2em;
+  margin-bottom:16px;
+  background:linear-gradient(135deg, #ff2d95, #b86dff);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  font-weight:600;
+}
+
+.status{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:16px 20px;
+  background:linear-gradient(135deg, rgba(255,45,149,0.1), rgba(184,109,255,0.1));
+  border-radius:16px;
+  margin-top:16px;
+  border:1px solid rgba(255,255,255,0.05);
+}
+.status-icon{
+  font-size:1.8em;
+  filter:drop-shadow(0 0 10px rgba(255,45,149,0.5));
+}
+.status-text{
+  flex:1;
+  font-size:1em;
+  color:var(--text-light);
+  font-weight:500;
+}
+
+.controls{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  margin-top:20px;
+}
+
+.btn{
+  padding:14px 24px;
+  border-radius:16px;
+  border:none;
+  font-weight:600;
+  font-size:1em;
+  cursor:pointer;
+  transition:all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  position:relative;
+  overflow:hidden;
+}
+.btn::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+  opacity:0;
+  transition:opacity 0.3s ease;
+}
+.btn:hover::before{
+  opacity:1;
+}
+.btn-primary{
+  background:linear-gradient(135deg, #ff2d95, #b86dff);
+  color:white;
+  box-shadow:0 8px 24px rgba(255,45,149,0.4);
+}
+.btn-primary:hover{
+  transform:translateY(-4px);
+  box-shadow:0 12px 32px rgba(255,45,149,0.6);
+}
+.btn-secondary{
+  background:rgba(255,255,255,0.05);
+  color:var(--text-light);
+  border:1px solid rgba(255,255,255,0.15);
+}
+.btn-secondary:hover{
+  background:rgba(255,255,255,0.1);
+  transform:translateY(-2px);
+}
+
+.celebration{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+  z-index:100;
+}
+
+.final-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.9);
+  backdrop-filter:blur(20px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:200;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.6s ease;
+}
+.final-overlay.show{
+  opacity:1;
+  pointer-events:auto;
+}
+
+.final-card{
+  background:linear-gradient(135deg, #ffffff 0%, #fff5fb 100%);
+  color:#1a0a1f;
+  padding:60px 48px;
+  border-radius:40px;
+  max-width:650px;
+  text-align:center;
+  box-shadow:
+    0 50px 120px rgba(0,0,0,0.8),
+    0 0 100px rgba(255,45,149,0.4);
+  animation:scaleIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  border:6px solid rgba(255,45,149,0.3);
+  position:relative;
+  overflow:hidden;
+}
+.final-card::before{
+  content:'';
+  position:absolute;
+  top:-50%;
+  left:-50%;
+  width:200%;
+  height:200%;
+  background:radial-gradient(circle, rgba(255,45,149,0.1), transparent 70%);
+  animation:rotate 20s linear infinite;
+}
+.final-card > *{
+  position:relative;
+  z-index:1;
+}
+.final-card h2{
+  font-family:'Playfair Display',serif;
+  font-size:3em;
+  background:linear-gradient(135deg, #ff2d95, #b86dff);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  margin-bottom:32px;
+  font-weight:700;
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%, 100%{transform:scale(1)}
+  50%{transform:scale(1.05)}
+}
+.final-card p{
+  font-size:1.4em;
+  line-height:1.7;
+  margin-bottom:20px;
+  color:#3a2a3f;
+}
+.final-card .message-line{
+  font-weight:500;
+  color:#1a0a1f;
+}
+.final-card .highlight{
+  font-size:1.6em;
+  font-weight:700;
+  background:linear-gradient(135deg, #ff2d95, #b86dff);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  margin:32px 0;
+}
+.final-card .close-btn{
+  margin-top:40px;
+  padding:16px 40px;
+  background:linear-gradient(135deg, #ff2d95, #b86dff);
+  color:white;
+  border:none;
+  border-radius:16px;
+  font-size:1.2em;
+  font-weight:600;
+  cursor:pointer;
+  transition:all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow:0 10px 30px rgba(255,45,149,0.4);
+}
+.final-card .close-btn:hover{
+  transform:translateY(-4px) scale(1.05);
+  box-shadow:0 15px 40px rgba(255,45,149,0.6);
+}
+
+.confetti{
+  position:fixed;
+  font-size:28px;
+  animation:fall 3s linear forwards;
+  pointer-events:none;
+  filter:drop-shadow(0 0 10px rgba(255,45,149,0.6));
+}
+
+@keyframes fadeInDown{
+  from{opacity:0;transform:translateY(-40px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes fadeIn{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes scaleIn{
+  from{transform:scale(0.7);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+@keyframes fall{
+  from{transform:translateY(-120px) rotate(0deg);opacity:0}
+  40%{opacity:1}
+  to{transform:translateY(100vh) rotate(720deg);opacity:0}
+}
+
+@media (max-width:1000px){
+  .game-layout{
+    grid-template-columns:1fr;
+  }
+  h1{font-size:2.5em}
+  .tile{
+    width:22vw;
+    height:16.5vw;
+    background-size:88vw 66vw;
+  }
+  .puzzle-board{
+    max-width:88vw;
+  }
+  .final-card{
+    padding:40px 32px;
+    margin:0 20px;
+  }
+  .final-card h2{font-size:2.2em}
+  .final-card p{font-size:1.2em}
+}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+
+<div class="container">
+  <header>
+    <h1>💝 Love Puzzle 💝</h1>
+    <p class="subtitle">Piece together your heart to reveal a beautiful message</p>
+  </header>
+
+  <div class="game-layout">
+    <div class="puzzle-section">
+      <div class="puzzle-board" id="puzzleBoard">
+        <div class="slots-grid" id="slotsGrid"></div>
+      </div>
+      <div class="tiles-area" id="tilesArea"></div>
+    </div>
+
+    <div class="sidebar">
+      <div class="info-card">
+        <h3>✨ How to Play</h3>
+        <p style="color:var(--text-muted);font-size:0.98em;line-height:1.6">
+          Drag each glowing puzzle piece to its perfect spot. When the puzzle is complete, a special birthday message will be revealed just for you.
+        </p>
+        <div class="status">
+          <span class="status-icon">🧩</span>
+          <span class="status-text" id="statusText">0 of 12 pieces placed</span>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>🎮 Game Controls</h3>
+        <div class="controls">
+          <button class="btn btn-primary" id="shuffleBtn">
+            <span>🔀</span> Shuffle Pieces
+          </button>
+          <button class="btn btn-secondary" id="hintBtn">
+            <span>💡</span> Show Hint (2 pieces)
+          </button>
+          <button class="btn btn-secondary" id="resetBtn">
+            <span>🔄</span> Start Fresh
+          </button>
+        </div>
+      </div>
+
+      <div style="text-align:center;padding:20px;color:var(--text-muted);font-size:0.95em">
+        Crafted with love 💕✨
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="celebration" id="celebration"></div>
+
+<div class="final-overlay" id="finalOverlay">
+  <div class="final-card">
+    <h2>You Complete Me 💗</h2>
+    <p class="message-line">My Dearest Love,</p>
+    <p class="message-line">From the moment I met you, my life has became extraordinary.</p>
+    <p class="message-line">I finally found a person,<br>
+							who cares truly, who loves me <br>
+							unconditionally without been asked.<br>
+							A BIG THANK YOU MY LOVE 💘</p>
+    <p class="highlight">Happy Birthday, My Everything! 🎂✨</p>
+    <p style="font-style:italic;color:#7a6a7f;font-size:1.1em">Forever and always yours 💕</p>
+    <button class="close-btn" id="closeBtn">Close ✨</button>
+  </div>
+</div>
+
+<script>
+// Create stars
+const starsContainer = document.getElementById('stars');
+for(let i = 0; i < 100; i++){
+  const star = document.createElement('div');
+  star.className = 'star';
+  star.style.left = Math.random() * 100 + '%';
+  star.style.top = Math.random() * 100 + '%';
+  star.style.animationDelay = Math.random() * 3 + 's';
+  starsContainer.appendChild(star);
+}
+
+const COLS = 4, ROWS = 3, TOTAL = 12;
+const slotsGrid = document.getElementById('slotsGrid');
+const tilesArea = document.getElementById('tilesArea');
+const statusText = document.getElementById('statusText');
+const celebration = document.getElementById('celebration');
+const finalOverlay = document.getElementById('finalOverlay');
+
+let placedCount = 0;
+let draggedTile = null;
+
+function createMessageSVG() {
+  return `<svg xmlns='http://www.w3.org/2000/svg' width='680' height='510'>
+    <defs>
+      <linearGradient id='bg' x1='0' x2='1' y1='0' y2='1'>
+        <stop offset='0' stop-color='#fff9fd'/>
+        <stop offset='0.5' stop-color='#fff5fb'/>
+        <stop offset='1' stop-color='#fef3f8'/>
+      </linearGradient>
+      <linearGradient id='text1' x1='0' x2='1' y1='0' y2='0'>
+        <stop offset='0' stop-color='#ff2d95'/>
+        <stop offset='1' stop-color='#b86dff'/>
+      </linearGradient>
+      <filter id='glow'>
+        <feGaussianBlur stdDeviation='3' result='coloredBlur'/>
+        <feMerge>
+          <feMergeNode in='coloredBlur'/>
+          <feMergeNode in='SourceGraphic'/>
+        </feMerge>
+      </filter>
+    </defs>
+    <rect width='100%' height='100%' fill='url(#bg)'/>
+    <g text-anchor='middle' font-family='Playfair Display,Georgia,serif'>
+      <text x='340' y='100' font-size='48' font-weight='700' fill='url(#text1)' filter='url(#glow)'>My Dearest Love</text>
+      <text x='340' y='180' font-size='28' fill='#3a2a3f'>From the moment I met you,</text>
+      <text x='340' y='220' font-size='28' fill='#3a2a3f'>my life became extraordinary.</text>
+      <text x='340' y='280' font-size='32' font-weight='600' fill='url(#text1)'>You Complete Me</text>
+      <text x='340' y='340' font-size='26' fill='#5a4a5f'>Every day with you is magic ✨</text>
+      <text x='340' y='400' font-size='30' font-weight='600' fill='#ff2d95'>Happy Birthday! 🎂</text>
+      <text x='340' y='460' font-size='20' font-style='italic' fill='#9a8a9f'>Forever yours 💕</text>
+    </g>
+  </svg>`;
+}
+
+function initSlots() {
+  slotsGrid.innerHTML = '';
+  for (let i = 0; i < TOTAL; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    slot.dataset.index = i;
+    
+    slot.addEventListener('dragover', e => {
+      e.preventDefault();
+      slot.classList.add('drag-over');
+    });
+    
+    slot.addEventListener('dragleave', () => {
+      slot.classList.remove('drag-over');
+    });
+    
+    slot.addEventListener('drop', e => {
+      e.preventDefault();
+      slot.classList.remove('drag-over');
+      handleDrop(slot);
+    });
+    
+    slotsGrid.appendChild(slot);
+  }
+}
+
+function initTiles() {
+  tilesArea.innerHTML = '';
+  const tiles = [];
+  const svgData = encodeURIComponent(createMessageSVG());
+  
+  for (let i = 0; i < TOTAL; i++) {
+    const tile = document.createElement('div');
+    tile.className = 'tile';
+    tile.dataset.index = i;
+    tile.draggable = true;
+    
+    const col = i % COLS;
+    const row = Math.floor(i / COLS);
+    const posX = -(col * 170);
+    const posY = -(row * 170);
+    
+    tile.style.backgroundImage = `url("data:image/svg+xml,${svgData}")`;
+    tile.style.backgroundPosition = `${posX}px ${posY}px`;
+    
+    tile.addEventListener('dragstart', e => {
+      draggedTile = tile;
+      setTimeout(() => tile.style.opacity = '0.4', 0);
+    });
+    
+    tile.addEventListener('dragend', () => {
+      tile.style.opacity = '1';
+    });
+    
+    tiles.push(tile);
+  }
+  
+  shuffle(tiles).forEach(tile => tilesArea.appendChild(tile));
+}
+
+function handleDrop(slot) {
+  if (!draggedTile) return;
+  
+  const existingTile = slot.querySelector('.tile');
+  if (existingTile) {
+    tilesArea.appendChild(existingTile);
+    existingTile.style.width = '158px';
+    existingTile.style.height = '118px';
+    existingTile.draggable = true;
+    existingTile.classList.remove('placed');
+  }
+  
+  const tileIndex = parseInt(draggedTile.dataset.index);
+  const slotIndex = parseInt(slot.dataset.index);
+  
+  if (tileIndex === slotIndex) {
+    slot.appendChild(draggedTile);
+    draggedTile.classList.add('placed');
+    draggedTile.draggable = false;
+    placedCount++;
+    updateStatus();
+    
+    if (placedCount === TOTAL) {
+      setTimeout(showCelebration, 600);
+    }
+  } else {
+    slot.appendChild(draggedTile);
+    setTimeout(() => {
+      if (draggedTile.parentElement === slot) {
+        tilesArea.appendChild(draggedTile);
+      }
+    }, 400);
+  }
+  
+  draggedTile = null;
+}
+
+function updateStatus() {
+  statusText.textContent = `${placedCount} of ${TOTAL} pieces placed`;
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function showCelebration() {
+  for (let i = 0; i < 40; i++) {
+    const conf = document.createElement('div');
+    conf.className = 'confetti';
+    conf.textContent = ['💖','✨','💝','🌸','💕'][Math.floor(Math.random()*5)];
+    conf.style.left = Math.random() * 100 + 'vw';
+    conf.style.animationDelay = Math.random() * 1 + 's';
+    celebration.appendChild(conf);
+
+    setTimeout(() => conf.remove(), 3500);
+  }
+
+  setTimeout(() => {
+    finalOverlay.classList.add('show');
+  }, 2200);
+}
+
+// ----------------------------------
+//              HINT
+// ----------------------------------
+let hintUsed = false;
+document.getElementById('hintBtn').addEventListener('click', () => {
+  if (hintUsed) return alert("You already used your hint 💗");
+  hintUsed = true;
+
+  let shown = 0;
+  const allTiles = [...tilesArea.querySelectorAll('.tile')];
+
+  for (const tile of allTiles) {
+    if (shown >= 2) break;
+
+    const correctSlot = slotsGrid.querySelector(`[data-index="${tile.dataset.index}"]`);
+    correctSlot.classList.add('drag-over');
+
+    setTimeout(() => correctSlot.classList.remove('drag-over'), 1200);
+    shown++;
+  }
+});
+
+// ----------------------------------
+//            SHUFFLE
+// ----------------------------------
+document.getElementById('shuffleBtn').addEventListener('click', () => {
+  const tiles = [...tilesArea.querySelectorAll('.tile')];
+  shuffle(tiles).forEach(t => tilesArea.appendChild(t));
+});
+
+// ----------------------------------
+//              RESET
+// ----------------------------------
+document.getElementById('resetBtn').addEventListener('click', () => {
+  placedCount = 0;
+  draggedTile = null;
+  hintUsed = false;
+
+  initSlots();
+  initTiles();
+  updateStatus();
+});
+
+/* ---------------------------------------------------------
+   MOBILE TOUCH SUPPORT (Fixes drag & drop on phones)
+--------------------------------------------------------- */
+let touchTile = null;
+let offsetX = 0, offsetY = 0;
+
+function onTouchStart(e){
+  if (!e.target.classList.contains("tile")) return;
+  touchTile = e.target;
+  const rect = touchTile.getBoundingClientRect();
+  offsetX = e.touches[0].clientX - rect.left;
+  offsetY = e.touches[0].clientY - rect.top;
+
+  touchTile.style.position = "fixed";
+  touchTile.style.zIndex = 9999;
+}
+
+function onTouchMove(e){
+  if (!touchTile) return;
+  e.preventDefault();
+
+  touchTile.style.left = (e.touches[0].clientX - offsetX) + "px";
+  touchTile.style.top = (e.touches[0].clientY - offsetY) + "px";
+
+  const touched = document.elementFromPoint(
+    e.touches[0].clientX,
+    e.touches[0].clientY
+  );
+
+  document.querySelectorAll(".slot").forEach(s => s.classList.remove("drag-over"));
+
+  if (touched && touched.classList.contains("slot")) {
+    touched.classList.add("drag-over");
+  }
+}
+
+function onTouchEnd(e){
+  if (!touchTile) return;
+
+  const touched = document.elementFromPoint(
+    e.changedTouches[0].clientX,
+    e.changedTouches[0].clientY
+  );
+
+  document.querySelectorAll(".slot").forEach(s => s.classList.remove("drag-over"));
+
+  if (touched && touched.classList.contains("slot")) {
+    draggedTile = touchTile;
+    handleDrop(touched);
+  } else {
+    touchTile.style.position = "";
+    touchTile.style.left = "";
+    touchTile.style.top = "";
+    tilesArea.appendChild(touchTile);
+  }
+
+  touchTile = null;
+}
+
+document.addEventListener("touchstart", onTouchStart, { passive: false });
+document.addEventListener("touchmove", onTouchMove, { passive: false });
+document.addEventListener("touchend", onTouchEnd);
+
+// ----------------------------------
+//         FINAL OVERLAY CLOSE
+// ----------------------------------
+document.getElementById('closeBtn').addEventListener('click', () => {
+  finalOverlay.classList.remove('show');
+});
+
+// ----------------------------------
+//          INITIAL LOAD
+// ----------------------------------
+initSlots();
+initTiles();
+updateStatus();
+
+</script>
+</body>
+</html>
